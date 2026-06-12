@@ -4,7 +4,7 @@ services:
   xoras-swarm:
     build:
       context: ../
-      dockerfile: docker/Dockerfile
+      dockerfile: Dockerfile
     container_name: xoras_swarm_active
     volumes:
       # Mount codebase for live reload
