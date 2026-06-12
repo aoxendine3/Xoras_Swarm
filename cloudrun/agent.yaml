@@ -8,7 +8,7 @@ spec:
   template:
     spec:
       containers:
-      - image: gcr.io/PROJECT_ID/xoras-agent:latest
+      - image: gcr.io/western-storm-228206/xoras-agent:latest
         ports:
         - containerPort: 3000
         resources:
