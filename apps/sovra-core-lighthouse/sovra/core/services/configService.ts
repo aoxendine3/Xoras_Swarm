@@ -14,6 +14,6 @@ export function getGitHubConfig() {
   return {
     token: process.env.GITHUB_TOKEN || '',
     owner: process.env.GITHUB_OWNER || 'aoxendine3',
-    repo: process.env.GITHUB_REPO || 'mac-jarvis'
+    repo: process.env.GITHUB_REPO || 'Xoras_Swarm'
   };
 }

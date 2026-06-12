@@ -24,7 +24,7 @@ app = FastAPI(
 memory = Memory()
 brain = Brain()
 registry = ToolRegistry()
-registry.auto_load(["jarvis/tools_builtin", "plugins"])
+registry.auto_load(["sovra/tools_builtin", "plugins"])
 
 # 🛡️ Pydantic Ingress Models
 class RunRequest(BaseModel):
@@ -38,7 +38,7 @@ async def health_check():
     return {"status": "SOVEREIGN_SINGULARITY_ACTIVE", "version": "5.0.0"}
 
 @app.post("/run")
-async def run_jarvis(request: RunRequest):
+async def run_sovra(request: RunRequest):
     """
     Standard Orchestration Ingress: Process intent through the Sovereign Brain.
     """

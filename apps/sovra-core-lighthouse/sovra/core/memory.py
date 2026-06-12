@@ -11,7 +11,7 @@ class Memory:
     Mandate: High-leverage context management through summarization and prioritization.
     """
 
-    def __init__(self, storage_dir="jarvis/memory"):
+    def __init__(self, storage_dir="sovra/memory"):
         self.storage_dir = storage_dir
         self.history_file = os.path.join(storage_dir, "history.json")
         self.facts_file = os.path.join(storage_dir, "facts.json")

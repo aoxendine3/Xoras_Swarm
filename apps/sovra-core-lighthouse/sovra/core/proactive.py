@@ -26,7 +26,7 @@ class ProactiveOrchestrator:
         self.is_running = True
         thread = threading.Thread(target=self._autonomous_loop, daemon=True)
         thread.start()
-        logger.info("Autonomous Loop Launched: Jarvis is now verifiably proactive.")
+        logger.info("Autonomous Loop Launched: Sovra is now verifiably proactive.")
 
     def _autonomous_loop(self):
         """

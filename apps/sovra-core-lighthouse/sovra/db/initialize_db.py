@@ -8,7 +8,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("SOVRA Sovereign.DBInit")
 
 DB_PATH = 'SOVRA_APEX_sovereign.db'
-SCHEMA_PATH = 'jarvis/db/schema.sql'
+SCHEMA_PATH = 'sovra/db/schema.sql'
 
 def initialize_db():
     logger.info(f"Initiating Sovereign Database Initialization: {DB_PATH}")

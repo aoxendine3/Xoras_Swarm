@@ -18,7 +18,7 @@ class SingularityInjector:
         """
         Takes raw Python code, writes it to an institutional capability node, and live-loads it.
         """
-        tool_path = f"jarvis/tools_builtin/{tool_name.lower()}.py"
+        tool_path = f"sovra/tools_builtin/{tool_name.lower()}.py"
         
         try:
             # 1. Institutional Persistence

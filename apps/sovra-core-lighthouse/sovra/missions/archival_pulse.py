@@ -25,7 +25,7 @@ def main():
     memory = Memory()
     brain = Brain()
     registry = ToolRegistry()
-    registry.auto_load(["jarvis/tools_builtin", "plugins"])
+    registry.auto_load(["sovra/tools_builtin", "plugins"])
     
     runner = Runner(
         registry.tools,
