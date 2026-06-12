@@ -1,0 +1,67 @@
+
+services:
+  live-fire-affiliate-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: live-fire-affiliate-engine
+    restart: always
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./.mtls:/app/.mtls:ro
+      - ./data:/app/data
+    command: npx tsx scripts/LiveFireAffiliateEngine.ts
+    networks:
+      - swarm-net
+
+  liquidity-sentinel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: liquidity-sentinel
+    restart: always
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./.mtls:/app/.mtls:ro
+      - ./data:/app/data
+    command: npx tsx scripts/MAXX_LIQUIDITY_SENTINEL.ts
+    networks:
+      - swarm-net
+
+  data-harvester:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: data-harvester
+    restart: always
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./data:/app/data
+    command: npx tsx scripts/SovereignDataHarvester.ts
+    networks:
+      - swarm-net
+
+  mtls-reverse-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mtls-reverse-proxy
+    restart: always
+    ports:
+      - "443:443"
+    environment:
+      - NODE_ENV=production
+      - PORT=443
+    volumes:
+      - ./.mtls:/app/.mtls:ro
+      - ./data:/app/data
+    command: node scripts/start_mtls_proxy.cjs
+    networks:
+      - swarm-net
+
+networks:
+  swarm-net:
+    driver: bridge

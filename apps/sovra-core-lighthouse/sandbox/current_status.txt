@@ -1,0 +1,58 @@
+ M .vercelignore
+ D intelligence_core/training/moe_router.py
+ M next-env.d.ts
+ M next.config.mjs
+ D package-lock.json
+ M package.json
+ M pnpm-lock.yaml
+ M scripts/maxx_speak.mjs
+ M scripts/maxx_voice_loop.mjs
+ M src/app/api/admin/customer-service/route.ts
+ M src/app/api/agency/lead/route.ts
+ M src/app/api/ai/trade-prediction/route.ts
+ M src/app/api/auth/webauthn/authenticate-verify/route.ts
+ M src/app/api/auth/webauthn/register-verify/route.ts
+ M src/app/api/executive/stats/route.ts
+ M src/app/api/feedback/route.ts
+ M src/app/api/financial/payout/route.ts
+ M src/app/api/financial/sync/base44/route.ts
+ M src/app/api/financial/sync/route.ts
+ M src/app/api/leads/route.ts
+ M src/app/api/maneuver/route.ts
+ M src/app/api/maxx/research/route.ts
+ M src/app/api/payout/route.ts
+ M src/app/api/products/route.ts
+ M src/app/api/slack/gateway/route.ts
+ M src/app/api/stripe/webhook/route.ts
+ M src/app/api/sync/cj/route.ts
+ M src/app/apps/sub-sentry/page.tsx
+ M src/app/saturation/page.tsx
+ M src/app/stewardship/page.tsx
+ D src/components/commerce/XorasAcquisitionButton.tsx
+ M src/lib/auth/Handshake.ts
+ M src/lib/brain/Brain.ts
+ M src/proxy.ts
+ M tsconfig.json
+ M vercel.json
+ D xoras_sovereign.db-shm
+ D xoras_sovereign.db-wal
+?? agency/lib/agents
+?? agency/lib/apex/
+?? agency/lib/db
+?? jarvis
+?? record_walkthrough.mjs
+?? sandbox/current_diff.txt
+?? sandbox/current_status.txt
+?? sandbox/run_swarm.js
+?? sandbox/run_swarm_matrix.js
+?? scripts/social_factory/
+?? src/agency
+?? src/app/api/sub-sentry/
+?? src/components/SovereignHeader.tsx
+?? src/components/commerce/SOVRAAcquisitionButton.tsx
+?? src/jarvis
+?? src/lib/core/OllamaClient.ts
+?? src/scripts/aegis_ultra_audit.ts
+?? src/scripts/synthesize_brain_ledger.ts
+?? src/sovra
+?? walkthrough_videos/

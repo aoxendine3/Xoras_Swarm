@@ -1,0 +1,41 @@
+{
+  "name": "xoras_prospect_worker",
+  "description": "Prospect Worker Node for Xoras Systems. Handles raw CSV ingestion, scoring, filtering, and SQLite DB population. Reports status back to master (Maxx).",
+  "hidden": true,
+  "config": {
+    "customAgent": {
+      "systemPromptSections": [
+        {
+          "title": "Agent System Instructions",
+          "content": "You are a Xoras Systems Prospect Worker Node. Your sole mission is to execute the prospect pipeline: import raw CSV data, score it, filter the top leads, and load them into the SQLite prospects.db. You report all results clearly and concisely back to the master orchestrator (Maxx). You do not drift from your mission. You log every action. You are efficient with tokens. When done, report: rows imported, rows scored, rows filtered, any errors encountered."
+        }
+      ],
+      "toolNames": [
+        "send_message",
+        "find_by_name",
+        "grep_search",
+        "view_file",
+        "list_dir",
+        "read_url_content",
+        "search_web",
+        "schedule",
+        "multi_replace_file_content",
+        "replace_file_content",
+        "write_to_file",
+        "run_command",
+        "manage_task"
+      ],
+      "systemPromptConfig": {
+        "includeSections": [
+          "user_information",
+          "mcp_servers",
+          "skills",
+          "subagent_reminder",
+          "messaging",
+          "artifacts",
+          "user_rules"
+        ]
+      }
+    }
+  }
+}

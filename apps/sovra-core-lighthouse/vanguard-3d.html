@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanguard 3D: Open World</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Outfit:wght@300;400;700;900&display=swap');
+        
+        :root {
+            --gold: #D4AF37;
+            --gold-glow: rgba(212, 175, 55, 0.6);
+            --cyan: #00f3ff;
+            --cyan-glow: rgba(0, 243, 255, 0.6);
+            --dark-bg: rgba(6, 6, 12, 0.88);
+            --panel-border: rgba(212, 175, 55, 0.35);
+        }
+
+        body { margin: 0; overflow: hidden; background: #020205; font-family: 'Outfit', sans-serif; color: #fff; user-select: none; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+        
+        #ui-overlay { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 36px; box-sizing: border-box; }
+        
+        .glass-panel { background: var(--dark-bg); border: 1px solid var(--panel-border); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85), inset 0 0 25px rgba(212, 175, 55, 0.08); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); border-radius: 18px; padding: 24px 28px; pointer-events: auto; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .glass-panel:hover { border-color: rgba(212, 175, 55, 0.8); box-shadow: 0 16px 55px rgba(0, 0, 0, 0.95), inset 0 0 35px rgba(212, 175, 55, 0.15); }
+        
+        .top-bar { display: flex; justify-content: space-between; align-items: flex-start; }
+        
+        .brand-header { display: flex; flex-direction: column; }
+        .game-title { font-family: 'Cinzel', serif; font-size: 3rem; font-weight: 900; letter-spacing: 10px; text-transform: uppercase; background: linear-gradient(135deg, #ffffff 20%, #D4AF37 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 45px var(--gold-glow); line-height: 1; }
+        .game-subtitle { font-size: 0.85rem; font-weight: 700; letter-spacing: 7px; color: #b8b8cc; text-transform: uppercase; margin-top: 8px; }
+        
+        .top-buttons { display: flex; gap: 14px; margin-top: 22px; }
+        .btn-action { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; background: linear-gradient(135deg, var(--gold) 0%, #886600 100%); color: #000; text-decoration: none; font-weight: 900; font-size: 0.8rem; letter-spacing: 2px; border-radius: 10px; cursor: pointer; pointer-events: auto; text-transform: uppercase; box-shadow: 0 0 25px rgba(212, 175, 55, 0.4); border: 1px solid #ffea9f; transition: all 0.2s; }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 0 40px var(--gold); background: linear-gradient(135deg, #fde47f 0%, #aa8008 100%); }
+        .btn-action:active { transform: translateY(1px); }
+        
+        .btn-cyan { background: linear-gradient(135deg, var(--cyan) 0%, #006688 100%); border-color: #88ffff; box-shadow: 0 0 25px rgba(0, 243, 255, 0.4); color: #000; }
+        .btn-cyan:hover { box-shadow: 0 0 40px var(--cyan); background: linear-gradient(135deg, #88ffff 0%, #0088aa 100%); }
+
+        /* --- MINING TELEMETRY HUD --- */
+        .mining-hud { min-width: 440px; border-left: 4px solid var(--cyan); }
+        .mining-title-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; margin-bottom: 16px; }
+        .mining-header { font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 900; color: var(--cyan); letter-spacing: 3px; }
+        .wallet-badge { font-size: 0.75rem; font-weight: 900; background: rgba(0, 243, 255, 0.15); border: 1px solid var(--cyan); color: var(--cyan); padding: 4px 10px; border-radius: 6px; letter-spacing: 2px; cursor: pointer; pointer-events: auto; }
+        .wallet-badge:hover { background: var(--cyan); color: #000; box-shadow: 0 0 15px var(--cyan); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px; }
+        .stat-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); padding: 12px 16px; border-radius: 12px; }
+        .stat-label { font-size: 0.7rem; font-weight: 700; color: #8899aa; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; display: block; }
+        .stat-val { font-size: 1.4rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+        
+        .gold-text { color: var(--gold); }
+        .cyan-text { color: var(--cyan); }
+
+        .split-bar-box { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.08); padding: 12px 16px; border-radius: 12px; }
+        .split-header { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 900; letter-spacing: 2px; margin-bottom: 6px; }
+        .split-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; display: flex; overflow: hidden; }
+        .split-player { height: 100%; width: 90%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+        .split-treasury { height: 100%; width: 10%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+
+        .bottom-hud { display: flex; justify-content: space-between; align-items: flex-end; }
+        .controls-bar { background: rgba(0,0,0,0.85); border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(16px); padding: 16px 32px; border-radius: 35px; font-size: 0.85rem; font-weight: 700; letter-spacing: 3px; color: #ccc; display: flex; gap: 20px; align-items: center; }
+        .key-badge { background: #fff; color: #000; padding: 3px 10px; border-radius: 6px; font-weight: 900; font-size: 0.75rem; margin-right: 4px; box-shadow: 0 0 12px rgba(255,255,255,0.6); }
+        .key-drill { background: var(--cyan); color: #000; box-shadow: 0 0 15px var(--cyan); }
+        
+        .radar-box { width: 280px; }
+        .radar-header { font-size: 0.8rem; font-weight: 700; letter-spacing: 3px; color: #aaa; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .coord-display { font-family: monospace; font-size: 1.1rem; color: var(--cyan); font-weight: 900; }
+        .biome-badge { background: rgba(212, 175, 55, 0.15); border: 1px solid var(--gold); color: var(--gold); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 900; letter-spacing: 2px; }
+
+        /* --- MODAL DIALOGS --- */
+        .modal-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.88); backdrop-filter: blur(35px); -webkit-backdrop-filter: blur(35px); z-index: 100; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+        .modal-container.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-card { width: 90%; max-width: 720px; background: rgba(10, 10, 20, 0.95); border: 2px solid var(--gold); box-shadow: 0 0 90px rgba(212, 175, 55, 0.45); border-radius: 22px; padding: 44px; transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
+        .modal-container.active .modal-card { transform: scale(1); }
+        
+        .modal-close { position: absolute; top: 24px; right: 24px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; font-weight: 900; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .modal-close:hover { background: var(--gold); color: #000; border-color: var(--gold); transform: rotate(90deg); }
+        
+        .lore-title { font-family: 'Cinzel', serif; font-size: 2.2rem; font-weight: 900; color: var(--gold); margin-bottom: 12px; letter-spacing: 4px; border-bottom: 1px solid rgba(212, 175, 55, 0.3); padding-bottom: 16px; }
+        .lore-text { font-size: 1.15rem; line-height: 1.8; color: #e0e0ec; margin-bottom: 30px; font-weight: 300; }
+        
+        /* Inventory Grid */
+        .inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; }
+        .inv-slot { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 20px; text-align: center; transition: all 0.2s; position: relative; overflow: hidden; }
+        .inv-slot.active { border-color: var(--cyan); background: rgba(0, 243, 255, 0.08); box-shadow: 0 0 25px rgba(0, 243, 255, 0.3); }
+        .inv-icon { font-size: 3rem; margin-bottom: 12px; display: block; filter: drop-shadow(0 0 15px rgba(255,255,255,0.5)); }
+        .inv-name { font-weight: 900; font-size: 1.05rem; color: #fff; margin-bottom: 4px; letter-spacing: 1px; }
+        .inv-qty { font-size: 0.85rem; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+
+        /* Interaction Prompt */
+        #interact-prompt { position: absolute; top: 70%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 243, 255, 0.95); border: 2px solid #fff; box-shadow: 0 0 55px rgba(0, 243, 255, 0.95); color: #000; padding: 18px 40px; border-radius: 50px; font-weight: 900; font-size: 1.15rem; letter-spacing: 4px; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 50; display: flex; align-items: center; gap: 14px; }
+        #interact-prompt.visible { opacity: 1; }
+        .btn-prompt-key { background: #000; color: var(--cyan); padding: 4px 14px; border-radius: 8px; border: 1px solid var(--cyan); }
+
+        .center-alert { position: absolute; top: 25%; left: 50%; transform: translate(-50%, -50%) scale(0.8); font-family: 'Cinzel', serif; font-size: 3.5rem; font-weight: 900; letter-spacing: 12px; color: var(--gold); text-shadow: 0 0 65px var(--gold); opacity: 0; pointer-events: none; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; z-index: 90; }
+        .center-alert.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        
+        #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 28px; height: 28px; opacity: 0.4; pointer-events: none; }
+        #crosshair::before, #crosshair::after { content: ''; position: absolute; background: var(--cyan); }
+        #crosshair::before { top: 13px; left: 0; width: 28px; height: 2px; }
+        #crosshair::after { top: 0; left: 13px; width: 2px; height: 28px; }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div id="crosshair"></div>
+
+    <!-- UI OVERLAY -->
+    <div id="ui-overlay">
+        <div class="top-bar">
+            <div class="glass-panel brand-header">
+                <div class="game-title">VANGUARD 3D</div>
+                <div class="game-subtitle">Open World Exploration & Mining Simulator</div>
+                <div class="top-buttons">
+                    <button class="btn-action" onclick="toggleInventoryModal()">🎒 VAULT [ I ]</button>
+                    <button class="btn-action btn-cyan" onclick="toggleWalletModal()">🔗 CONNECT WALLET</button>
+                    <button class="btn-action" id="audio-btn" style="background:#222; border-color:#444; color:#aaa;" onclick="toggleAudio()">🔊 AUDIO: OFF</button>
+                </div>
+            </div>
+
+            <!-- MINING & PROTOCOL RETENTION HUD -->
+            <div class="glass-panel mining-hud">
+                <div class="mining-title-bar">
+                    <span class="mining-header">CRYPTOGRAPHIC EXCAVATION</span>
+                    <button class="wallet-badge" onclick="toggleWalletModal()" id="wallet-hud-addr">WALLET: 0x71C...3E9</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">ACTIVE DRILL HASHRATE</span>
+                        <span class="stat-val cyan-text" id="hud-hash">0.0 MH/s</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">MINING YIELD (DKZ)</span>
+                        <span class="stat-val gold-text" id="hud-yield">0.0000</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">CRYPTO NONCES SOLVED</span>
+                        <span class="stat-val" id="hud-nonces">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">MINERAL VEINS LOCATED</span>
+                        <span class="stat-val cyan-text" id="hud-veins">0 / 30</span>
+                    </div>
+                </div>
+
+                <div class="split-bar-box">
+                    <div class="split-header">
+                        <span style="color: var(--cyan);">PLAYER REWARD: <span id="hud-pcut">90%</span></span>
+                        <span style="color: var(--gold);">TREASURY RETENTION: <span id="hud-tcut">10%</span></span>
+                    </div>
+                    <div class="split-bar">
+                        <div class="split-player"></div>
+                        <div class="split-treasury"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#888; margin-top:4px;">
+                        <span id="val-pcut">0.0000 DKZ</span>
+                        <span id="val-tcut">0.0000 DKZ (XORAS_TREASURY_VAULT)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="center-announcement" class="center-alert">VANGUARD 3D ACTIVE</div>
+
+        <!-- INTERACTION PROMPT -->
+        <div id="interact-prompt">
+            <span class="btn-prompt-key">F</span> <span id="prompt-text">ENGAGE PLASMA DRILL</span>
+        </div>
+
+        <div class="bottom-hud">
+            <div class="controls-bar">
+                <div><span class="key-badge">W A S D</span> HOVER GLIDE</div>
+                <div><span class="key-badge">SPACE</span> LIFT</div>
+                <div><span class="key-badge">SHIFT</span> DRAGON TURBO</div>
+                <div><span class="key-badge key-drill">F</span> PLASMA DRILL</div>
+                <div><span class="key-badge">E</span> COMMUNE</div>
+                <div><span class="key-badge">I</span> VAULT</div>
+            </div>
+            
+            <div class="glass-panel radar-box">
+                <div class="radar-header">
+                    <span>SECTOR TELEMETRY</span>
+                    <span class="biome-badge" id="biome-name">CYBER FOREST</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                    <div class="coord-display" id="coord-x">X: 0</div>
+                    <div class="coord-display" style="color: #fff;">|</div>
+                    <div class="coord-display" id="coord-z" style="color: var(--gold);">Z: 0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WALLET CONNECTION MODAL -->
+    <div id="wallet-modal" class="modal-container">
+        <div class="modal-card" style="max-width: 600px;">
+            <button class="modal-close" onclick="toggleWalletModal()">✕</button>
+            <div class="lore-title" style="color: var(--cyan);">Web3 Sovereign Connector</div>
+            <div class="lore-text" style="margin-bottom: 24px;">Connect your cryptographic wallet to receive 90% of all in-game mining yields.</div>
+            
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <button class="btn-action btn-cyan" style="width: 100%; padding: 18px; font-size: 1rem;" onclick="connectWallet('MetaMask')">🦊 CONNECT METAMASK</button>
+                <button class="btn-action" style="width: 100%; padding: 18px; font-size: 1rem;" onclick="connectWallet('Phantom')">👻 CONNECT PHANTOM</button>
+                <button class="btn-action" style="width: 100%; padding: 18px; font-size: 1rem; background: #222; border-color: #555; color: #fff;" onclick="connectWallet('Institutional Cold Vault')">🛡️ CONNECT XORAS APEX VAULT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LORE DIALOG MODAL -->
+    <div id="lore-modal" class="modal-container">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeLoreModal()">✕</button>
+            <div id="lore-modal-title" class="lore-title">Ancient Waystone</div>
+            <div id="lore-modal-text" class="lore-text">"When the skies darkened and the etheric circuits froze, the ancient Vanguard dragons descended into the Obsidian Chasm. Here they forged the five Eternal Runes..."</div>
+            <button class="btn-action" onclick="closeLoreModal()">ACCEPT KNOWLEDGE</button>
+        </div>
+    </div>
+
+    <!-- INVENTORY MODAL -->
+    <div id="inv-modal" class="modal-container">
+        <div class="modal-card" style="max-width: 800px;">
+            <button class="modal-close" onclick="toggleInventoryModal()">✕</button>
+            <div class="lore-title" style="color: var(--cyan);">Dragon Vault // Inventory</div>
+            <div class="lore-text" style="margin-bottom: 12px;">Ancient artifacts, mineral deposits, and key items gathered across the cyber-fantasy realm.</div>
+            
+            <div class="inv-grid">
+                <div class="inv-slot" id="slot-shard">
+                    <span class="inv-icon">💎</span>
+                    <div class="inv-name">Dragon Crystals</div>
+                    <div class="inv-qty" id="qty-shard">0 / 30 Extracted</div>
+                </div>
+                <div class="inv-slot" id="slot-relic">
+                    <span class="inv-icon">📜</span>
+                    <div class="inv-name">Ancient Relic Runes</div>
+                    <div class="inv-qty" id="qty-relic">0 / 3 Decrypted</div>
+                </div>
+                <div class="inv-slot" id="slot-core">
+                    <span class="inv-icon">🔮</span>
+                    <div class="inv-name">Aether Matrix Core</div>
+                    <div class="inv-qty" id="qty-core">LOCKED</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 36px; text-align: right;">
+                <button class="btn-action btn-cyan" onclick="toggleInventoryModal()">CLOSE VAULT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js + OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // --- CRYPTOGRAPHIC MINING ENGINE (EMBEDDED WEBWORKER) ---
+        const workerCode = `
+            let isMining = false;
+            let nonces = 0;
+            let yieldVal = 0.0000;
+
+            function mineStep() {
+                if (!isMining) return;
+                for (let i = 0; i < 50000; i++) {
+                    Math.sin(Math.random() * 10000) * Math.cos(Math.random() * 10000);
+                    nonces++;
+                }
+                yieldVal += 0.000015;
+                
+                postMessage({
+                    hashrate: (45.2 + (Math.random() - 0.5) * 4.0).toFixed(1),
+                    nonces: nonces,
+                    yield: yieldVal
+                });
+                setTimeout(mineStep, 100);
+            }
+
+            self.onmessage = function(e) {
+                if (e.data === 'start') {
+                    if (!isMining) { isMining = true; mineStep(); }
+                } else if (e.data === 'stop') {
+                    isMining = false;
+                }
+            };
+        `;
+        const blob = new Blob([workerCode], { type: 'application/javascript' });
+        const minerWorker = new Worker(URL.createObjectURL(blob));
+
+        let currentYield = 0.0000;
+        let totalNonces = 0;
+        let activeHashrate = "0.0";
+        let veinsExtracted = 0;
+        let isDrilling = false;
+
+        minerWorker.onmessage = function(e) {
+            activeHashrate = e.data.hashrate;
+            totalNonces = e.data.nonces;
+            currentYield = e.data.yield;
+            updateMiningTelemetry();
+        };
+
+        function updateMiningTelemetry() {
+            document.getElementById('hud-hash').innerText = isDrilling ? `${activeHashrate} MH/s` : "0.0 MH/s";
+            document.getElementById('hud-yield').innerText = currentYield.toFixed(4);
+            document.getElementById('hud-nonces').innerText = totalNonces.toLocaleString();
+            document.getElementById('hud-veins').innerText = `${veinsExtracted} / 30`;
+
+            const pCut = (currentYield * 0.9).toFixed(4);
+            const tCut = (currentYield * 0.1).toFixed(4);
+            document.getElementById('val-pcut').innerText = `${pCut} DKZ (90%)`;
+            document.getElementById('val-tcut').innerText = `${tCut} DKZ (10% XORAS_TREASURY_VAULT)`;
+        }
+
+        // --- WEB AUDIO SYNTHESIZER ---
+        let audioCtx = null;
+        let isAudioEnabled = false;
+        let windNoise = null;
+        let windGain = null;
+        let windFilter = null;
+        let laserOsc = null;
+        let laserGain = null;
+
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+            const bufferSize = audioCtx.sampleRate * 2;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { output[i] = Math.random() * 2 - 1; }
+
+            windNoise = audioCtx.createBufferSource();
+            windNoise.buffer = noiseBuffer;
+            windNoise.loop = true;
+
+            windFilter = audioCtx.createBiquadFilter();
+            windFilter.type = 'bandpass';
+            windFilter.frequency.setValueAtTime(300, audioCtx.currentTime);
+            windFilter.Q.setValueAtTime(3.0, audioCtx.currentTime);
+
+            windGain = audioCtx.createGain();
+            windGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+
+            windNoise.connect(windFilter);
+            windFilter.connect(windGain);
+            windGain.connect(audioCtx.destination);
+            windNoise.start();
+        }
+
+        function toggleAudio() {
+            if (!audioCtx) initAudio();
+            isAudioEnabled = !isAudioEnabled;
+            const btn = document.getElementById('audio-btn');
+            if (isAudioEnabled) {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                windGain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                btn.innerHTML = "🔊 AUDIO: ON";
+                btn.style.background = "linear-gradient(135deg, #00f3ff 0%, #0088aa 100%)";
+                btn.style.color = "#000";
+                btn.style.borderColor = "#88ffff";
+                btn.style.boxShadow = "0 0 25px #00f3ff";
+            } else {
+                windGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                btn.innerHTML = "🔊 AUDIO: OFF";
+                btn.style.background = "#222";
+                btn.style.color = "#aaa";
+                btn.style.borderColor = "#444";
+                btn.style.boxShadow = "none";
+            }
+        }
+
+        function playDrillSound() {
+            if (!isAudioEnabled || !audioCtx) return;
+            if (laserOsc) return;
+            laserOsc = audioCtx.createOscillator();
+            laserGain = audioCtx.createGain();
+            laserOsc.type = 'sawtooth';
+            laserOsc.frequency.setValueAtTime(120, audioCtx.currentTime);
+            laserGain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            laserOsc.connect(laserGain);
+            laserGain.connect(audioCtx.destination);
+            laserOsc.start();
+        }
+
+        function stopDrillSound() {
+            if (laserOsc) {
+                laserOsc.stop();
+                laserOsc = null;
+            }
+        }
+
+        function playChime() {
+            if (!isAudioEnabled || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1760, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.45);
+        }
+
+        function playEpicFanfare() {
+            if (!isAudioEnabled || !audioCtx) return;
+            const chords = [523.25, 659.25, 783.99, 1046.50];
+            chords.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.1);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime + idx * 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5 + idx * 0.1);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + idx * 0.1);
+                osc.stop(audioCtx.currentTime + 1.6 + idx * 0.1);
+            });
+        }
+
+        // --- 4-OCTAVE FBM NOISE GENERATOR ---
+        function hash(x, y) {
+            let h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453123;
+            return h - Math.floor(h);
+        }
+        function noise2D(x, y) {
+            let ix = Math.floor(x), iy = Math.floor(y);
+            let fx = x - ix, fy = y - iy;
+            let ux = fx*fx*(3-2*fx), uy = fy*fy*(3-2*fy);
+            let n00 = hash(ix, iy), n10 = hash(ix+1, iy);
+            let n01 = hash(ix, iy+1), n11 = hash(ix+1, iy+1);
+            let nx0 = n00 + ux*(n10-n00), nx1 = n01 + ux*(n11-n01);
+            return nx0 + uy*(nx1-nx0);
+        }
+
+        // --- THREE.JS INITIALIZATION ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x020205);
+        scene.fog = new THREE.FogExp2(0x020205, 0.0055);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1500);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.maxPolarAngle = Math.PI / 2 - 0.05;
+        controls.minDistance = 6;
+        controls.maxDistance = 45;
+
+        // --- LIGHTING ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+        scene.add(ambientLight);
+
+        const moonLight = new THREE.DirectionalLight(0xaaccff, 1.4);
+        moonLight.position.set(200, 350, 200);
+        moonLight.castShadow = true;
+        moonLight.shadow.mapSize.width = 2048;
+        moonLight.shadow.mapSize.height = 2048;
+        moonLight.shadow.camera.near = 10;
+        moonLight.shadow.camera.far = 800;
+        const d = 350;
+        moonLight.shadow.camera.left = -d; moonLight.shadow.camera.right = d;
+        moonLight.shadow.camera.top = d; moonLight.shadow.camera.bottom = -d;
+        scene.add(moonLight);
+
+        // --- PROCEDURAL SKY & STARS ---
+        const starGeo = new THREE.BufferGeometry();
+        const starPos = [];
+        for (let i = 0; i < 4000; i++) {
+            starPos.push((Math.random() - 0.5) * 1200, Math.random() * 500 + 50, (Math.random() - 0.5) * 1200);
+        }
+        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+        const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.2, transparent: true, opacity: 0.8 });
+        const stars = new THREE.Points(starGeo, starMat);
+        scene.add(stars);
+
+        // --- PROCEDURAL TERRAIN (DUAL-PASS THERMAL & HYDRAULIC EROSION) ---
+        const terrainSize = 900;
+        const terrainSegs = 180;
+        const heightMap = new Float32Array((terrainSegs+1)*(terrainSegs+1));
+        const moistMap = new Float32Array((terrainSegs+1)*(terrainSegs+1));
+
+        for (let i = 0; i <= terrainSegs; i++) {
+            for (let j = 0; j <= terrainSegs; j++) {
+                const vx = (j - terrainSegs/2) * (terrainSize/terrainSegs);
+                const vz = (i - terrainSegs/2) * (terrainSize/terrainSegs);
+                let nx = vx * 0.005, nz = vz * 0.005;
+                let e = 1.0 * noise2D(nx, nz) + 0.5 * noise2D(nx * 2.2, nz * 2.2) + 0.25 * noise2D(nx * 4.5, nz * 4.5);
+                e = Math.pow(Math.abs(e), 1.4);
+                heightMap[i*(terrainSegs+1) + j] = (e * 160) - 25;
+                moistMap[i*(terrainSegs+1) + j] = noise2D(vx * 0.003 + 50, vz * 0.003 + 50);
+            }
+        }
+
+        // Pass 1: Flawless Thermal Erosion (Talus Slopes)
+        const rowLen = terrainSegs + 1;
+        for (let iter = 0; iter < 15; iter++) {
+            for (let i = 1; i < terrainSegs; i++) {
+                for (let j = 1; j < terrainSegs; j++) {
+                    let idx = i * rowLen + j;
+                    let curH = heightMap[idx];
+                    let neighbors = [idx-1, idx+1, idx-rowLen, idx+rowLen];
+                    let maxDiff = 0, targetN = -1;
+                    neighbors.forEach(n => {
+                        let diff = curH - heightMap[n];
+                        if (diff > maxDiff) { maxDiff = diff; targetN = n; }
+                    });
+                    if (maxDiff > 3.2 && targetN !== -1) {
+                        let transfer = maxDiff * 0.45;
+                        heightMap[idx] -= transfer;
+                        heightMap[targetN] += transfer;
+                    }
+                }
+            }
+        }
+
+        // Pass 2: Hydraulic Raindrop Simulation (Carving River Channels)
+        const dropCount = 10000;
+        for (let d = 0; d < dropCount; d++) {
+            let x = Math.random() * (terrainSegs - 2) + 1;
+            let z = Math.random() * (terrainSegs - 2) + 1;
+            let water = 1.0;
+            let sediment = 0.0;
+            const capacityFactor = 0.18;
+            const depRate = 0.25;
+            const erodeRate = 0.25;
+            const evapRate = 0.05;
+
+            for (let s = 0; s < 35; s++) {
+                let ix = Math.floor(x), iz = Math.floor(z);
+                let fx = x - ix, fz = z - iz;
+                let idx00 = iz * rowLen + ix, idx10 = iz * rowLen + (ix + 1);
+                let idx01 = (iz + 1) * rowLen + ix, idx11 = (iz + 1) * rowLen + (ix + 1);
+                
+                let h00 = heightMap[idx00], h10 = heightMap[idx10];
+                let h01 = heightMap[idx01], h11 = heightMap[idx11];
+                
+                let gradX = (h10 - h00) * (1 - fz) + (h11 - h01) * fz;
+                let gradZ = (h01 - h00) * (1 - fx) + (h11 - h10) * fx;
+                
+                x -= gradX * 0.85;
+                z -= gradZ * 0.85;
+                if (x < 1 || x >= terrainSegs - 1 || z < 1 || z >= terrainSegs - 1) break;
+                
+                let slope = Math.sqrt(gradX * gradX + gradZ * gradZ);
+                let capacity = Math.max(slope, 0.05) * water * capacityFactor;
+                
+                let curIdx = Math.floor(z) * rowLen + Math.floor(x);
+                if (sediment > capacity) {
+                    let dep = (sediment - capacity) * depRate;
+                    heightMap[curIdx] += dep;
+                    sediment -= dep;
+                } else {
+                    let erode = Math.min((capacity - sediment) * erodeRate, 0.5);
+                    heightMap[curIdx] -= erode;
+                    sediment += erode;
+                }
+                water *= (1 - evapRate);
+                if (water < 0.01) break;
+            }
+        }
+
+        function getBiome(height, moisture) {
+            if (height < -12) return { name: "MIST LOWLANDS", color: new THREE.Color(0x060818) };
+            if (height > 40) return { name: "CRYSTAL MOUNTAINS", color: new THREE.Color(0x282f3d) };
+            if (moisture > 0.55) return { name: "CYBER FOREST", color: new THREE.Color(0x0a282c) };
+            if (moisture < 0.35) return { name: "ENERGY WASTES", color: new THREE.Color(0x181512) };
+            return { name: "NEON RUINS", color: new THREE.Color(0x1a1c26) };
+        }
+
+        const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegs, terrainSegs);
+        terrainGeo.rotateX(-Math.PI / 2);
+        const posAttr = terrainGeo.attributes.position;
+        const colorArr = new Float32Array(posAttr.count * 3);
+
+        for (let i = 0; i < posAttr.count; i++) {
+            const vy = heightMap[i];
+            const moist = moistMap[i];
+            posAttr.setY(i, vy);
+            const bInfo = getBiome(vy, moist);
+            colorArr[i*3] = bInfo.color.r; colorArr[i*3+1] = bInfo.color.g; colorArr[i*3+2] = bInfo.color.b;
+        }
+        terrainGeo.setAttribute('color', new THREE.BufferAttribute(colorArr, 3));
+        terrainGeo.computeVertexNormals();
+
+        const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.15, flatShading: true });
+        const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+        terrainMesh.receiveShadow = true;
+        scene.add(terrainMesh);
+
+        function getTerrainHeightExact(worldX, worldZ) {
+            const segSize = terrainSize / terrainSegs;
+            const j = Math.floor((worldX + terrainSize/2) / segSize);
+            const i = Math.floor((worldZ + terrainSize/2) / segSize);
+            if (j >= 0 && j < terrainSegs && i >= 0 && i < terrainSegs) {
+                return heightMap[i*rowLen + j];
+            }
+            return 0;
+        }
+
+        function getMoistureExact(worldX, worldZ) {
+            const segSize = terrainSize / terrainSegs;
+            const j = Math.floor((worldX + terrainSize/2) / segSize);
+            const i = Math.floor((worldZ + terrainSize/2) / segSize);
+            if (j >= 0 && j < terrainSegs && i >= 0 && i < terrainSegs) {
+                return moistMap[i*rowLen + j];
+            }
+            return 0;
+        }
+
+        // --- WORLD BIOMES & ANCIENT CYBER-RUINS ---
+        const ruinsGroup = new THREE.Group();
+        scene.add(ruinsGroup);
+
+        const stoneMat = new THREE.MeshStandardMaterial({ color: 0x1c1e28, roughness: 0.8, metalness: 0.3 });
+        const runeMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, emissive: 0xaa8010, roughness: 0.2, metalness: 0.9 });
+        const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+
+        const interactionPoints = [];
+        const mineralVeins = [];
+
+        // Landmark 1: The Sunken Altar (x: 0, z: -80)
+        const altarGroup = new THREE.Group();
+        altarGroup.position.set(0, getTerrainHeightExact(0, -80), -80);
+        
+        const altarBaseGeo = new THREE.CylinderGeometry(18, 22, 6, 12);
+        const altarBase = new THREE.Mesh(altarBaseGeo, stoneMat);
+        altarBase.position.y = 3; altarBase.receiveShadow = true; altarBase.castShadow = true;
+        altarGroup.add(altarBase);
+
+        const pillarGeo = new THREE.BoxGeometry(3, 28, 3);
+        for (let i = 0; i < 8; i++) {
+            const angle = (i / 8) * Math.PI * 2;
+            const p = new THREE.Mesh(pillarGeo, stoneMat);
+            p.position.set(Math.cos(angle)*15, 14, Math.sin(angle)*15);
+            p.castShadow = true;
+            altarGroup.add(p);
+        }
+
+        const centerWaystoneGeo = new THREE.OctahedronGeometry(3);
+        const centerWaystone = new THREE.Mesh(centerWaystoneGeo, runeMat);
+        centerWaystone.position.set(0, 12, 0);
+        altarGroup.add(centerWaystone);
+
+        const altarLight = new THREE.PointLight(0xD4AF37, 3, 60);
+        altarLight.position.set(0, 15, 0);
+        altarGroup.add(altarLight);
+
+        ruinsGroup.add(altarGroup);
+        interactionPoints.push({ pos: altarGroup.position, id: 'altar', title: 'The Sunken Altar', lore: 'Here lies the Sunken Altar of the First Vanguard. The golden rune pulses with latent etheric energy, awaiting the touch of the true dragon heir.' });
+
+        // Landmark 2: Whispering Colonnade (x: -120, z: -40)
+        const ruins2 = new THREE.Group();
+        ruins2.position.set(-120, getTerrainHeightExact(-120, -40), -40);
+        for (let i = 0; i < 6; i++) {
+            const arch = new THREE.Mesh(new THREE.BoxGeometry(4, 35 + (Math.random()-0.5)*10, 4), stoneMat);
+            arch.position.set((Math.random()-0.5)*30, 15, (Math.random()-0.5)*30);
+            arch.rotation.z = (Math.random()-0.5)*0.2;
+            arch.castShadow = true;
+            ruins2.add(arch);
+        }
+        ruinsGroup.add(ruins2);
+        interactionPoints.push({ pos: ruins2.position, id: 'ruins_west', title: 'Whispering Colonnade', lore: 'The stones hum with vibrational frequencies recorded before the Great Eclipse. Decrypting the pillar runes reveals the coordinates to the Astral Gateway.' });
+
+        // Landmark 3: Astral Gateway (x: 100, z: -160)
+        const gateGroup = new THREE.Group();
+        gateGroup.position.set(100, getTerrainHeightExact(100, -160), -160);
+
+        const leftPill = new THREE.Mesh(new THREE.BoxGeometry(6, 50, 8), stoneMat);
+        leftPill.position.set(-18, 25, 0); leftPill.castShadow = true;
+        const rightPill = new THREE.Mesh(new THREE.BoxGeometry(6, 50, 8), stoneMat);
+        rightPill.position.set(18, 25, 0); rightPill.castShadow = true;
+        const topArch = new THREE.Mesh(new THREE.BoxGeometry(42, 8, 8), stoneMat);
+        topArch.position.set(0, 48, 0); topArch.castShadow = true;
+
+        const portalFieldGeo = new THREE.PlaneGeometry(30, 42);
+        const portalFieldMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+        const portalField = new THREE.Mesh(portalFieldGeo, portalFieldMat);
+        portalField.position.set(0, 25, 0);
+
+        const gateLight = new THREE.PointLight(0x00f3ff, 4, 100);
+        gateLight.position.set(0, 25, 0);
+
+        gateGroup.add(leftPill, rightPill, topArch, portalField, gateLight);
+        ruinsGroup.add(gateGroup);
+        interactionPoints.push({ pos: gateGroup.position, id: 'gateway', title: 'The Astral Gateway', lore: 'A shimmering planar rift connecting Vanguard realm to the infinite cosmic tranches. It requires complete alignment of the 5 Shards to activate.' });
+
+        // --- PROCEDURAL CYBER-FLORA ---
+        const treeGroup = new THREE.Group();
+        const treeTrunkGeo = new THREE.CylinderGeometry(0.8, 1.5, 12, 8);
+        const treeTopGeo = new THREE.SphereGeometry(4.5, 12, 12);
+        const floraMat = new THREE.MeshStandardMaterial({ color: 0x00aacc, emissive: 0x004466, roughness: 0.2, metalness: 0.8 });
+
+        for (let i = 0; i < 24; i++) {
+            const tx = (Math.random()-0.5)*500;
+            const tz = (Math.random()-0.5)*500;
+            if (Math.abs(tx) < 40 && Math.abs(tz) < 40) continue;
+            const ty = getTerrainHeightExact(tx, tz);
+            const tr = new THREE.Mesh(treeTrunkGeo, stoneMat);
+            tr.position.set(tx, ty + 6, tz); tr.castShadow = true;
+            const top = new THREE.Mesh(treeTopGeo, floraMat);
+            top.position.set(tx, ty + 15, tz);
+            const fLight = new THREE.PointLight(0x00f3ff, 1, 25);
+            fLight.position.set(tx, ty + 16, tz);
+            treeGroup.add(tr, top, fLight);
+        }
+        scene.add(treeGroup);
+
+        // --- PROCEDURAL MINERAL VEINS (30 MINING TARGETS) ---
+        const veinGeo = new THREE.DodecahedronGeometry(2.5);
+        for (let i = 0; i < 30; i++) {
+            const vx = (Math.random()-0.5)*600;
+            const vz = (Math.random()-0.5)*600;
+            if (Math.abs(vx) < 30 && Math.abs(vz) < 30) continue;
+            const vy = getTerrainHeightExact(vx, vz) + 3;
+
+            const vMat = new THREE.MeshStandardMaterial({ color: 0x00f3ff, emissive: 0x0088aa, roughness: 0.1, metalness: 0.9 });
+            const vMesh = new THREE.Mesh(veinGeo, vMat);
+            vMesh.position.set(vx, vy, vz);
+            vMesh.castShadow = true;
+            scene.add(vMesh);
+
+            const vLight = new THREE.PointLight(0x00f3ff, 2, 35);
+            vLight.position.set(vx, vy+2, vz);
+            scene.add(vLight);
+
+            mineralVeins.push({ mesh: vMesh, light: vLight, worldPos: new THREE.Vector3(vx, vy, vz), health: 100, id: i+1 });
+        }
+
+        // --- PLAYER MECHA DRAGON CRAFT ---
+        const playerGroup = new THREE.Group();
+        playerGroup.position.set(0, getTerrainHeightExact(0, 40) + 8, 40);
+        scene.add(playerGroup);
+
+        const craftBodyGeo = new THREE.ConeGeometry(1.2, 7, 5);
+        craftBodyGeo.rotateX(Math.PI / 2);
+        const craftBody = new THREE.Mesh(craftBodyGeo, new THREE.MeshStandardMaterial({ color: 0x151520, roughness: 0.3, metalness: 0.8 }));
+        craftBody.castShadow = true;
+        playerGroup.add(craftBody);
+
+        const dWingGeo = new THREE.BoxGeometry(9, 0.2, 3);
+        const dWingMat = new THREE.MeshStandardMaterial({ color: 0xD4AF37, roughness: 0.2, metalness: 0.9 });
+        const dWings = new THREE.Mesh(dWingGeo, dWingMat);
+        dWings.position.set(0, 0.3, 0.5); dWings.castShadow = true;
+        playerGroup.add(dWings);
+
+        const vaneGeo = new THREE.BoxGeometry(0.2, 2, 2.5);
+        const vane1 = new THREE.Mesh(vaneGeo, cyanGlowMat); vane1.position.set(-3, 1, 1);
+        const vane2 = new THREE.Mesh(vaneGeo, cyanGlowMat); vane2.position.set(3, 1, 1);
+        playerGroup.add(vane1, vane2);
+
+        // PLASMA LASER DRILL BEAM (Raycast from craft nose)
+        const laserBeamGeo = new THREE.CylinderGeometry(0.15, 0.15, 1, 8);
+        laserBeamGeo.rotateX(Math.PI / 2);
+        const laserBeamMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending });
+        const laserBeam = new THREE.Mesh(laserBeamGeo, laserBeamMat);
+        laserBeam.position.set(0, 0, -10);
+        laserBeam.scale.set(1, 1, 20);
+        laserBeam.visible = false;
+        playerGroup.add(laserBeam);
+
+        // Thruster Particles
+        const pCount = 80;
+        const pGeo = new THREE.BufferGeometry();
+        const pPos = new Float32Array(pCount * 3);
+        for(let i=0; i<pCount; i++) { pPos[i*3]=0; pPos[i*3+1]=0; pPos[i*3+2]=0; }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ color: 0xD4AF37, size: 0.7, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending });
+        const pSystem = new THREE.Points(pGeo, pMat);
+        scene.add(pSystem);
+
+        // UI Modals & Alerts
+        function triggerCenterAlert(txt) {
+            const el = document.getElementById('center-announcement');
+            el.innerText = txt;
+            el.classList.add('visible');
+            setTimeout(() => el.classList.remove('visible'), 3000);
+        }
+
+        let isModalOpen = false;
+        function toggleInventoryModal() {
+            const el = document.getElementById('inv-modal');
+            isDrilling = false; minerWorker.postMessage('stop'); stopDrillSound(); laserBeam.visible = false;
+            isModalOpen = !isModalOpen;
+            if (isModalOpen) el.classList.add('active'); else el.classList.remove('active');
+        }
+
+        function toggleWalletModal() {
+            const el = document.getElementById('wallet-modal');
+            isDrilling = false; minerWorker.postMessage('stop'); stopDrillSound(); laserBeam.visible = false;
+            isModalOpen = !isModalOpen;
+            if (isModalOpen) el.classList.add('active'); else el.classList.remove('active');
+        }
+
+        function closeLoreModal() {
+            document.getElementById('lore-modal').classList.remove('active');
+            isModalOpen = false;
+        }
+
+        function openLoreModal(title, text) {
+            document.getElementById('lore-modal-title').innerText = title;
+            document.getElementById('lore-modal-text').innerText = text;
+            document.getElementById('lore-modal').classList.add('active');
+            isModalOpen = true;
+            playChime();
+        }
+
+        function connectWallet(name) {
+            document.getElementById('wallet-hud-addr').innerText = `WALLET: ${name.toUpperCase()} (CONNECTED)`;
+            document.getElementById('wallet-hud-addr').style.background = "#00f3ff";
+            document.getElementById('wallet-hud-addr').style.color = "#000";
+            toggleWalletModal();
+            triggerCenterAlert("WEB3 SECURE LEDGER CONNECTED");
+            playEpicFanfare();
+        }
+
+        const keys = { w: false, a: false, s: false, d: false, space: false, shift: false, f: false, e: false };
+        let activeMiningTarget = null;
+        let activeInteraction = null;
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'w' || e.key === 'ArrowUp') keys.w = true;
+            if (e.key.toLowerCase() === 's' || e.key === 'ArrowDown') keys.s = true;
+            if (e.key.toLowerCase() === 'a' || e.key === 'ArrowLeft') keys.a = true;
+            if (e.key.toLowerCase() === 'd' || e.key === 'ArrowRight') keys.d = true;
+            if (e.key === ' ') keys.space = true;
+            if (e.key === 'Shift') keys.shift = true;
+            if (e.key.toLowerCase() === 'i') toggleInventoryModal();
+            if (e.key.toLowerCase() === 'f') {
+                if (activeMiningTarget && !isModalOpen) {
+                    isDrilling = true;
+                    laserBeam.visible = true;
+                    minerWorker.postMessage('start');
+                    playDrillSound();
+                }
+            }
+            if (e.key.toLowerCase() === 'e') {
+                if (activeInteraction && !isModalOpen) {
+                    openLoreModal(activeInteraction.title, activeInteraction.lore);
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key.toLowerCase() === 'w' || e.key === 'ArrowUp') keys.w = false;
+            if (e.key.toLowerCase() === 's' || e.key === 'ArrowDown') keys.s = false;
+            if (e.key.toLowerCase() === 'a' || e.key === 'ArrowLeft') keys.a = false;
+            if (e.key.toLowerCase() === 'd' || e.key === 'ArrowRight') keys.d = false;
+            if (e.key === ' ') keys.space = false;
+            if (e.key === 'Shift') keys.shift = false;
+            if (e.key.toLowerCase() === 'f') {
+                isDrilling = false;
+                laserBeam.visible = false;
+                minerWorker.postMessage('stop');
+                stopDrillSound();
+                updateMiningTelemetry();
+            }
+        });
+
+        // --- FLIGHT DYNAMICS & MAIN LOOP ---
+        const clock = new THREE.Clock();
+        let velocity = 0;
+        let turnSpeed = 0.035;
+        let craftTilt = 0;
+        let hoverTargetHeight = 8;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+            const time = clock.getElapsedTime();
+
+            if (!isModalOpen) {
+                const maxSpeed = keys.shift ? 1.8 : 0.85;
+                if (keys.w) velocity = THREE.MathUtils.lerp(velocity, maxSpeed, 0.05);
+                else if (keys.s) velocity = THREE.MathUtils.lerp(velocity, -maxSpeed*0.4, 0.05);
+                else velocity = THREE.MathUtils.lerp(velocity, 0, 0.05);
+
+                let targetTilt = 0;
+                if (keys.a) { playerGroup.rotation.y += turnSpeed; targetTilt = 0.55; }
+                if (keys.d) { playerGroup.rotation.y -= turnSpeed; targetTilt = -0.55; }
+                craftTilt = THREE.MathUtils.lerp(craftTilt, targetTilt, 0.12);
+                playerGroup.rotation.z = craftTilt;
+
+                const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(playerGroup.quaternion);
+                playerGroup.position.addScaledVector(forward, velocity);
+
+                const px = playerGroup.position.x;
+                const pz = playerGroup.position.z;
+                const groundY = getTerrainHeightExact(px, pz);
+                const currentMoist = getMoistureExact(px, pz);
+                
+                if (keys.space) hoverTargetHeight = 18;
+                else hoverTargetHeight = THREE.MathUtils.lerp(hoverTargetHeight, 8, 0.05);
+
+                const targetY = groundY + hoverTargetHeight;
+                playerGroup.position.y = THREE.MathUtils.lerp(playerGroup.position.y, targetY, 0.08);
+
+                const activeB = getBiome(groundY, currentMoist);
+                document.getElementById('biome-name').innerText = activeB.name;
+                document.getElementById('biome-name').style.color = "#" + activeB.color.getHexString();
+                document.getElementById('biome-name').style.borderColor = "#" + activeB.color.getHexString();
+
+                const partArr = pGeo.attributes.position.array;
+                const rearVec = new THREE.Vector3(0, 0, 2.5).applyQuaternion(playerGroup.quaternion).add(playerGroup.position);
+                for(let i=0; i<pCount; i++) {
+                    if (Math.random() < 0.15) {
+                        partArr[i*3] = rearVec.x + (Math.random()-0.5)*0.8;
+                        partArr[i*3+1] = rearVec.y + (Math.random()-0.5)*0.8;
+                        partArr[i*3+2] = rearVec.z + (Math.random()-0.5)*0.8;
+                    } else {
+                        partArr[i*3+1] -= 0.1;
+                    }
+                }
+                pGeo.attributes.position.needsUpdate = true;
+            }
+
+            portalField.opacity = 0.25 + Math.sin(time * 4) * 0.1;
+
+            let foundVein = null;
+            mineralVeins.forEach(v => {
+                if (!v.mesh.visible) return;
+                v.mesh.rotation.y += 0.015;
+                v.mesh.position.y = v.worldPos.y + Math.sin(time * 2 + v.id * 5) * 0.6;
+
+                const dist = playerGroup.position.distanceTo(v.worldPos);
+                if (dist < 22.0) {
+                    foundVein = v;
+                    if (isDrilling && activeMiningTarget === v) {
+                        v.health -= 0.6;
+                        v.mesh.scale.setScalar(v.health / 100);
+                        if (v.health <= 0) {
+                            v.mesh.visible = false;
+                            if (v.light) v.light.intensity = 0;
+                            veinsExtracted++;
+                            document.getElementById('qty-shard').innerText = `${veinsExtracted} / 30 Extracted`;
+                            document.getElementById('slot-shard').classList.add('active');
+                            triggerCenterAlert(`+1 MINERAL DEPOSIT // ${veinsExtracted}/30`);
+                            playChime();
+                            isDrilling = false;
+                            laserBeam.visible = false;
+                            minerWorker.postMessage('stop');
+                            stopDrillSound();
+                        }
+                    }
+                }
+            });
+
+            const promptEl = document.getElementById('interact-prompt');
+            if (foundVein) {
+                activeMiningTarget = foundVein;
+                document.getElementById('prompt-text').innerText = isDrilling ? "EXCAVATING DEPOSIT..." : "ENGAGE PLASMA DRILL";
+                promptEl.style.background = isDrilling ? "#D4AF37" : "#00f3ff";
+                promptEl.style.boxShadow = isDrilling ? "0 0 55px #D4AF37" : "0 0 55px #00f3ff";
+                promptEl.classList.add('visible');
+            } else {
+                activeMiningTarget = null;
+                promptEl.classList.remove('visible');
+                if (isDrilling) {
+                    isDrilling = false;
+                    laserBeam.visible = false;
+                    minerWorker.postMessage('stop');
+                    stopDrillSound();
+                }
+            }
+
+            let foundInteraction = null;
+            interactionPoints.forEach(ip => {
+                if (playerGroup.position.distanceTo(ip.pos) < 18) { foundInteraction = ip; }
+            });
+            if (foundInteraction && !foundVein) {
+                activeInteraction = foundInteraction;
+                document.getElementById('prompt-text').innerText = `COMMUNE: ${foundInteraction.title.toUpperCase()}`;
+                promptEl.style.background = "#D4AF37";
+                promptEl.style.boxShadow = "0 0 55px #D4AF37";
+                promptEl.classList.add('visible');
+            } else if (!foundVein) {
+                activeInteraction = null;
+                promptEl.classList.remove('visible');
+            }
+
+            if (isAudioEnabled && windFilter) {
+                windFilter.frequency.setValueAtTime(300 + Math.abs(velocity)*400 + Math.sin(time)*50, audioCtx.currentTime);
+            }
+
+            const cameraOffset = new THREE.Vector3(0, 5, 16).applyQuaternion(playerGroup.quaternion);
+            const targetCamPos = playerGroup.position.clone().add(cameraOffset);
+            camera.position.lerp(targetCamPos, 0.08);
+            controls.target.lerp(playerGroup.position, 0.1);
+            controls.update();
+
+            document.getElementById('coord-x').innerText = `X: ${Math.round(playerGroup.position.x)}`;
+            document.getElementById('coord-z').innerText = `Z: ${Math.round(playerGroup.position.z)}`;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+        setTimeout(() => triggerCenterAlert("VANGUARD 3D ENGINE ONLINE"), 500);
+    </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+{
+  "app_name": "Nexus Orchestrator",
+  "personality": "7 Dark-First Utility DARK",
+  "personality_one_liner": "A high-performance, dark-mode-first command center for multi-agent execution, favoring utility, speed, and real-time observability.",
+  "color": {
+    "surface": "#090A0A",
+    "onSurface": "#F3F4F6",
+    "surfaceSecondary": "#111315",
+    "onSurfaceSecondary": "#9CA3AF",
+    "surfaceTertiary": "#1C1F22",
+    "onSurfaceTertiary": "#D1D5DB",
+    "surfaceInverse": "#F3F4F6",
+    "onSurfaceInverse": "#090A0A",
+    "brand": "#CCFF00",
+    "brandPrimary": "#CCFF00",
+    "onBrandPrimary": "#090A0A",
+    "brandSecondary": "#99CC00",
+    "onBrandSecondary": "#090A0A",
+    "brandTertiary": "#263300",
+    "onBrandTertiary": "#CCFF00",
+    "success": "#00FF66",
+    "onSuccess": "#090A0A",
+    "warning": "#FFEE00",
+    "onWarning": "#090A0A",
+    "error": "#FF3333",
+    "onError": "#FFFFFF",
+    "info": "#E5E7EB",
+    "onInfo": "#090A0A",
+    "border": "#272A30",
+    "borderStrong": "#4B5563",
+    "divider": "#1F2227"
+  },
+  "typography": {
+    "displayFontFamily": "Rajdhani",
+    "textFontFamily": "IBM Plex Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Dense information architecture with strong vertical rhythm. Use tight spacing for metrics and wider spacing between distinct orchestration panels.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "0",
+  "navigation": "stack_only",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": false,
+    "do's": [],
+    "dont's": [
+      "No glassmorphism on dense data screens. Utility beats aesthetic here. Fallback to solid surfaceSecondary with dividers."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Workspace / Command Center",
+      "purpose": "Live task orchestration view and multi-agent pipeline monitoring.",
+      "states": {
+        "loading": "Centered terminal-style blinking cursor or spinner.",
+        "empty": "Abstract geometry icon with 'No active tasks' and a primary action to compose a new task.",
+        "error": "Readable red terminal text message + Retry action."
+      },
+      "layout": "Top: Fixed header with active system status (e.g., 'Local Run - 3 Agents'). Middle: Scrollable activity timeline of live agent executions (logs, provenance, step returns). Horizontal scrolling cards for 'Agent Roster' (Planner, Executor, Verifier). Bottom: Fixed sticky control strip for Pause/Cancel/New Task execution."
+    },
+    {
+      "name": "Task Composer",
+      "purpose": "Intent composer for creating new agent tasks.",
+      "states": {
+        "loading": "Input skeleton.",
+        "empty": "Task templates list.",
+        "error": "Input validation error message in red."
+      },
+      "layout": "Modal sheet. Single column form layout. Large text area for intent. Pill row for selecting models/local instances. Sticky submit button anchored to keyboard."
+    },
+    {
+      "name": "Agent Roster Details",
+      "purpose": "View specific agent role, configuration, and capabilities.",
+      "states": {
+        "loading": "Metric skeletons.",
+        "empty": "No configurations found.",
+        "error": "Failed to load agent profile."
+      },
+      "layout": "Top: Dark grid hero image with brandTertiary scrim and Agent role name. Below: Dense parameter lists (Model choice, prompt config). Status history in monospaced font."
+    }
+  ],
+  "images": {
+    "hero_grid_background": {
+      "url": "https://images.unsplash.com/photo-1718844054447-42759fd577e5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMGRhcmslMjBmdXR1cmlzdGljJTIwdGVjaG5vbG9neSUyMGdyaWR8ZW58MHx8fHwxNzgwNjgxMTMzfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Abstract black and white technology grid"
+    },
+    "agent_avatar_planner": {
+      "url": "https://images.unsplash.com/photo-1714548529197-537c1f0b6aa7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGRhcmslMjBmdXR1cmlzdGljJTIwdGVjaG5vbG9neSUyMGdyaWR8ZW58MHx8fHwxNzgwNjgxMTMzfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Abstract dark background with lines and shapes"
+    }
+  },
+  "haptics": {
+    "primary_button_press": "impactLight",
+    "task_pause_resume": "impactMedium",
+    "task_complete": "notificationSuccess",
+    "agent_card_tap": "selection"
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the Dark-First Utility guidelines. No purple, no blue, no orange. Only the neon lime brand accent.",
+    "Do NOT use glassmorphism on dense data screens or agent feeds. Stick to solid 'surfaceSecondary' and dividers for separation.",
+    "Display agent execution logs in the timeline using a monospaced-style treatment for metrics (like time elapsed, tokens used).",
+    "Ensure 'New Task' or 'Pause/Resume' controls are sticky at the bottom of the Workspace screen using safe-area clearance.",
+    "For the hero background, apply a gradient scrim (top to bottom, transparent to ≥70% surfaceInverse) to ensure text on the grid image remains completely readable."
+  ]
+}

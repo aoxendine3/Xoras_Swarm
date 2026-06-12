@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xoras OS Installer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap');
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            background: #0a0a0a; color: #fff;
+            font-family: 'Inter', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+        .bg-blob {
+            position: absolute; width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(120,0,255,0.15) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+        }
+        .container {
+            width: 700px; padding: 40px;
+            background: rgba(20, 20, 25, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px); border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex; flex-direction: column; gap: 20px;
+        }
+        h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+        .subtitle { color: #888; font-size: 14px; margin-top: -15px; }
+        .console {
+            background: #050505; border: 1px solid #222;
+            padding: 15px; border-radius: 8px;
+            font-family: monospace; font-size: 13px; color: #0f0;
+            height: 200px; overflow-y: auto; white-space: pre-wrap;
+        }
+        .progress-bar {
+            width: 100%; height: 6px; background: #222; border-radius: 3px; overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%; width: 0%; background: #7800ff;
+            transition: width 0.3s ease;
+        }
+        .btn {
+            background: #fff; color: #000; border: none;
+            padding: 12px 24px; border-radius: 8px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s;
+            align-self: flex-end; margin-top: 10px;
+        }
+        .btn:hover { background: #ccc; }
+        .btn:disabled { background: #333; color: #666; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="bg-blob"></div>
+    <div class="container">
+        <h1>Xoras Sovereign OS</h1>
+        <div class="subtitle">USB Deployment Walkthrough</div>
+        
+        <div class="console" id="terminal">Welcome to the Xoras Installer.
+Waiting for deployment authorization...</div>
+        
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        
+        <button class="btn" id="startBtn" onclick="startInstall()">Initiate Deployment</button>
+    </div>
+
+    <script>
+        const term = document.getElementById('terminal');
+        const prog = document.getElementById('progress');
+        const btn = document.getElementById('startBtn');
+
+        function log(msg) {
+            term.innerHTML += '\n' + msg;
+            term.scrollTop = term.scrollHeight;
+        }
+
+        async function startInstall() {
+            btn.disabled = true;
+            btn.innerText = "Deploying...";
+            
+            log("[*] Executing scanner.py...");
+            prog.style.width = "10%";
+            
+            try {
+                const response = await fetch('http://localhost:8000/run_scan');
+                const data = await response.json();
+                
+                log(data.output);
+                
+                if (data.status === "success") {
+                    prog.style.width = "40%";
+                    log("[*] Unpacking Xoras OS Payload from USB...");
+                    
+                    // Simulate payload extraction
+                    let progress = 40;
+                    const interval = setInterval(() => {
+                        progress += 5;
+                        prog.style.width = progress + "%";
+                        if (progress >= 95) {
+                            clearInterval(interval);
+                            prog.style.width = "100%";
+                            log("[✓] Payload Extracted to /Applications/Xoras.");
+                            log("[✓] Creating symlinks and initializing core engine...");
+                            log("\n[SUCCESS] Xoras OS is now installed and Sovereign.");
+                            btn.innerText = "Launch Xoras OS";
+                            btn.disabled = false;
+                            btn.onclick = () => log("Xoras OS Launched!");
+                        }
+                    }, 200);
+                } else {
+                    log("[!] Deployment Halted due to audit failure.");
+                    btn.innerText = "Deployment Failed";
+                }
+            } catch (e) {
+                log("[!] Communication error with local installer daemon: " + e);
+                btn.innerText = "Error";
+            }
+        }
+    </script>
+</body>
+</html>

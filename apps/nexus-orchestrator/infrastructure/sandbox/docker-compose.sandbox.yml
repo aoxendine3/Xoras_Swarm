@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  labyrinth_engine:
+    build: .
+    container_name: labyrinth_engine
+    ports:
+      - "2222:2222" # Forward host 2222 to the AI-backed SSH server
+    volumes:
+      - ./vault:/workspace # Persistent vault for logs
+    # Host networking is required to allow the container to reach the local Ollama instance on localhost
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Resource Constriction
+    mem_limit: 512m
+    cpus: 0.5
+    # Privilege Eradication
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

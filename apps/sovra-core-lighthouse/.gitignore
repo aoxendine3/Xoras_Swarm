@@ -1,0 +1,92 @@
+# 🏛️ XORAS_XORAS: CLOAKING_MANIFEST
+# All sensitive artifacts are verifiably ignored and moved to XORAS_SECURE_VAULT.
+
+# Node
+node_modules/
+dist/
+.npm
+.eslintcache
+.gemini/
+
+
+# Secrets & Keys
+*.json
+!package.json
+!tsconfig.json
+!package-lock.json
+!integrity.lock
+!CommandTrust.json
+secrets/
+vault/
+*.key
+*.pem
+*.cert
+*.p12
+*.json.bak
+*.json.tmp
+
+# Database & Storage
+*.db
+*.sqlite
+*.sqlite3
+logs/
+receipts/
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+.open-next/
+.wrangler/
+.next/
+.!*
+
+# XORAS_APEX Specific
+xora-vanguard-node-key.json
+sovereign_auth.json
+SecurityBaseline.json
+vault/quarantine/
+
+# RevOps Artifacts
+outreach_drafts/
+outreach_batch.csv
+outreach_ledger.csv
+raw_prospects.csv
+scored_prospects.csv
+filtered_prospects.csv
+revops/*.db
+.vercel
+.env*
+
+# Sovereign Keys — NEVER commit private keys
+*.pem
+*.key
+*private*.json
+*secret*.json
+src/lib/security/keys/zenith_private*
+.env
+.env.*
+
+# ── Sovereign Security — Auto-added by Maxx ─────────────────
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.log
+logs/
+*.pem
+*.key
+*private*.json
+*secret*.json
+*_keys/
+__pycache__/
+.venv/
+venv/
+.system_generated/

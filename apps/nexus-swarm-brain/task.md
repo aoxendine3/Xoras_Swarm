@@ -1,0 +1,14 @@
+- [x] **Phase 1: Register Swarm Delegation Tool**
+  - [x] Add `"delegate_to_nexus_swarm"` to `src/agent_tools.py`
+  - [x] Add `delegate_to_nexus_swarm` schema and converter to `src/tool_schemas.py`
+  - [x] Add canonical names and aliases to `src/tool_parsing.py`
+  - [x] Add description and keyword hints to `src/tool_index.py`
+- [x] **Phase 2: Security & Gating**
+  - [x] Update `src/tool_security.py` blocklists and mutators
+  - [x] Add tool name to `_ADMIN_TOOLS` in `src/tool_execution.py`
+- [x] **Phase 3: Execution Logic**
+  - [x] Register tool execution mapping in `src/tool_execution.py`
+  - [x] Implement `do_delegate_to_nexus_swarm` in `src/tool_implementations.py`
+- [x] **Phase 4: Validation & Walkthrough**
+  - [x] Validate end-to-end delegation flow
+  - [x] Update `walkthrough.md` with execution trace

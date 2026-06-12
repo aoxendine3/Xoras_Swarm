@@ -1,0 +1,18 @@
+
+# ── Sovereign Security — Auto-added by Maxx ─────────────────
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.log
+logs/
+*.pem
+*.key
+*private*.json
+*secret*.json
+*_keys/
+__pycache__/
+.venv/
+venv/
+.system_generated/

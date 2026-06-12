@@ -1,0 +1,72 @@
+name: Sovereign Swarm Run
+
+on:
+  schedule:
+    - cron: '0 10 * * *' # Runs automatically every morning at 6:00 AM EST (10:00 UTC)
+  workflow_dispatch:      # Allows running manually from GitHub UI
+    inputs:
+      objective:
+        description: 'Goal for the Swarm'
+        required: true
+        default: 'Audit S&P 500 pre-market headlines'
+
+jobs:
+  # Job 1: Tells Droplet to decompose the objective into tasks in MongoDB
+  decompose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Swarm Decomposer
+        run: |
+          curl -X POST "http://${{ secrets.DROPLET_IP }}:8000/api/runs/decompose" \
+               -H "Content-Type: application/json" \
+               -d '{"objective": "${{ github.event.inputs.objective }}"}'
+
+  # Job 2: Runs 20 Parallel Worker VMs to execute tasks
+  execute-swarm:
+    needs: decompose
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        worker: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+      fail-fast: false
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests httpx
+
+      - name: Run Swarm Worker
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DROPLET_IP: ${{ secrets.DROPLET_IP }}
+        run: python scripts/swarm_worker.py --worker-id worker-${{ matrix.worker }}
+
+  # Job 3: Compiles, commits, and deploys report to GitHub Pages
+  compile-and-publish:
+    needs: execute-swarm
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Fetch Swarm Summary
+        run: |
+          mkdir -p reports
+          curl -s -o reports/daily_report.md "http://${{ secrets.DROPLET_IP }}:8000/api/runs/latest/report" || echo "No report found" > reports/daily_report.md
+
+      - name: Commit Report to Repo
+        run: |
+          git config --global user.name "SovereignSwarmBot"
+          git config --global user.email "bot@sovereignswarm.com"
+          git add reports/
+          git commit -m "Add Swarm Report: $(date +'%Y-%m-%d')" || exit 0
+          git push origin main || echo "No changes to commit or push failed"

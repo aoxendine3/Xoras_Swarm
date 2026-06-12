@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sovereign_logic_core
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: always
+    deploy:
+      resources:
+        reservations:
+          # Automatically attaches to Apple Silicon Metal/NVIDIA depending on the host
+          devices:
+            - driver: cdi
+              device_ids:
+                - "all"
+              capabilities: [gpu]
+
+  nexus_orchestrator:
+    build: ..
+    container_name: swarm_orchestrator
+    privileged: true # UNRESTRAINED MODE: Grants the Swarm root access to the host machine
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - MODEL_OVERRIDE=dolphin-llama3:70b
+    ports:
+      - "8000:8000"
+    volumes:
+      - /:/host_root # UNRESTRAINED MODE: Gives the Swarm complete visibility of the host filesystem
+    depends_on:
+      - ollama
+
+volumes:
+  ollama_data:

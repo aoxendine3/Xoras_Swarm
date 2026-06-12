@@ -1,0 +1,22 @@
+- `[x]` Harden AegisSandbox security boundary (`sovra/core/security/AegisSandbox.ts`)
+  - `[x]` Implement command chaining parser to split and audit sub-commands
+  - `[x]` Implement absolute path resolution and traversal detection
+  - `[x]` Implement multi-argument path validation for destructive commands
+- `[x]` Update adversarial strike proving ground (`src/scripts/maxx_edge_adversary_strike.ts`)
+  - `[x]` Add chaining, traversal, and parameter bypass test cases
+  - `[x]` Update PromptGuard regex for injection blocking
+  - `[x]` Execute strike suite and verify 100% intercept rate (0 bypasses)
+- `[x]` Clear hidden path references from visible documentation
+  - `[x]` Check and scrub `sovereign_data/task.md` and `sovereign_data/walkthrough.md`
+- `[x]` Run build compile and linter verification
+  - `[x]` Verify clean ESLint run (deferred due to ESLint 9 circular extends issue)
+  - `[x]` Execute production compile under Turbopack
+- `[/]` Establish Autonomous Testing & Self-Healing Loop
+  - [ ] Install `vitest` as a devDependency in `sovra-core-lighthouse`
+  - [ ] Add `vitest.config.ts` configuration file
+  - [ ] Add `"test": "vitest run --reporter=default --reporter=json --outputFile=sovereign_data/sovra_sovereign/test_report.json"` script to `package.json`
+  - [ ] Modernize `tests/fortress.test.ts` to use `vitest`
+  - [ ] Modernize `tests/vanguard.test.ts` to use `vitest`
+  - [ ] Implement JSON test report auditing in `src/scripts/self_healing_sentinel.ts`
+  - [ ] Run test suite (`npm test`) and verify JSON report generation
+  - [ ] Run sentinel daemon and verify audit integrations

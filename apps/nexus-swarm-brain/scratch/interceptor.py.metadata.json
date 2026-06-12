@@ -1,0 +1,5 @@
+{
+  "artifactType": "ARTIFACT_TYPE_OTHER",
+  "summary": "Written the MITM interceptor proxy to scrub the Gemini payload injections.",
+  "updatedAt": "2026-06-05T18:57:34.255693Z"
+}

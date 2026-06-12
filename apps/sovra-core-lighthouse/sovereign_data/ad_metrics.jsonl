@@ -1,0 +1,3 @@
+{"timestamp":"2026-06-03T19:16:03.085Z","event":"AD_CLICK_PROXY","target":"https://cj.com/link/snowflake-2001","handshake_validated":"SOVRA_SOVEREIGN","category":"AFFILIATE_NODE","media_quality_tier":"4k","user_agent":"TestRunner/1.0"}
+{"timestamp":"2026-06-03T19:21:25.321Z","event":"AD_CLICK_PROXY","target":"https://cj.com/link/snowflake-2001","handshake_validated":"SOVRA_SOVEREIGN","category":"AFFILIATE_NODE","media_quality_tier":"8k","user_agent":"HarnessTest/1.0"}
+{"timestamp":"2026-06-03T19:22:04.386Z","event":"AD_CLICK_PROXY","target":"https://cj.com/link/snowflake-2001","handshake_validated":"SOVRA_SOVEREIGN","category":"AFFILIATE_NODE","media_quality_tier":"8k","user_agent":"HarnessTest/1.0"}

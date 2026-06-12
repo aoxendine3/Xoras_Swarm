@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Sitemap: https://xoras.ai/sitemap.xml
+
+# XORAS Xoras Intelligence (v14.4_Ω)
+# Data distillation in progress.

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XORAS: PURCHASE RECEIPT [VANGUARD-001]</title>
+    <link rel="stylesheet" href="../sandbox/exploratory/HighFidelityHUD.css">
+    <style>
+        body {
+            background: radial-gradient(circle at center, #1a1a1a, #000);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            margin: 0;
+        }
+        .receipt-card {
+            width: 400px;
+            padding: 40px;
+            text-align: left;
+        }
+        .id-badge {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: var(--accent-emerald);
+            margin-bottom: 20px;
+        }
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+        .label { opacity: 0.5; font-size: 0.8rem; }
+        .value { font-weight: 200; }
+        .stamp {
+            margin-top: 30px;
+            border: 1px solid var(--accent-emerald);
+            color: var(--accent-emerald);
+            padding: 5px 10px;
+            display: inline-block;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="hud-glass-pane receipt-card">
+        <div class="id-badge">INSTITUTIONAL_RECEIPT</div>
+        <h1 style="font-weight: 200; margin: 0 0 30px 0;">VANGUARD-001</h1>
+        
+        <div class="data-row">
+            <div class="label">TRANSACTION_ID</div>
+            <div class="value">XRS-0508-001</div>
+        </div>
+        <div class="data-row">
+            <div class="label">TIER</div>
+            <div class="value">SOVEREIGN</div>
+        </div>
+        <div class="data-row">
+            <div class="label">AMOUNT</div>
+            <div class="value">$15.00</div>
+        </div>
+        <div class="data-row">
+            <div class="label">DATE</div>
+            <div class="value">2026-05-08</div>
+        </div>
+        
+        <div class="stamp">GROUNDED</div>
+        
+        <div style="margin-top: 40px; font-size: 0.6rem; opacity: 0.3; word-break: break-all;">
+            VERIFICATION_HASH: 0x4f8e2c1b9a3d7e5f0b2a1c4d6e8f9a0b1c2d3e4f
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  nexus-orchestrator:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    # Ensure strict isolation for the container itself
+    security_opt:
+      - no-new-privileges:true
+    # Limit resources to prevent DoS attacks against the node
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+    restart: always

@@ -1,0 +1,5 @@
+{
+  "artifactType": "ARTIFACT_TYPE_WALKTHROUGH",
+  "summary": "Final Swarm Walkthrough documenting the successful implementation of the SQLite-backed Semantic Graph Memory and integration of the nomic-embed-text embeddings model. Details performance metrics: 10x recall speedup (38.6ms) and 1.6x parallel write speedup (3.75s).",
+  "updatedAt": "2026-06-06T00:18:09.498669Z"
+}

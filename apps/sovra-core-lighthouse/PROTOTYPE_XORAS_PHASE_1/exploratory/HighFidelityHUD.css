@@ -1,0 +1,46 @@
+/**
+ * XORAS HIGH-FIDELITY HUD: GLASSMORPHISM STANDARDS
+ * ─────────────────────────────────────────────────────────────
+ * Objective: Institutional Visual Excellence.
+ * Techniques: Spectral Edge | Surface Noise | Depth Blur.
+ */
+
+:root {
+    --glass-bg: rgba(13, 13, 13, 0.7);
+    --glass-border: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+    --accent-emerald: #00ff88;
+    --accent-glow: rgba(0, 255, 136, 0.15);
+}
+
+.hud-glass-pane {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    
+    border: 1px solid transparent;
+    border-image: var(--glass-border) 1;
+    
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), 
+                inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Surface Noise Overlay */
+.hud-glass-pane::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noiseFilter)"/></svg>');
+    opacity: 0.02;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.hud-accent-line {
+    height: 2px;
+    background: var(--accent-emerald);
+    box-shadow: 0 0 10px var(--accent-glow);
+}

@@ -1,0 +1,38 @@
+{
+  "name": "nexus-orchestrator-desktop",
+  "version": "1.0.0",
+  "description": "Desktop Application wrapper for Nexus Orchestrator Swarm Agent IDE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.nexus.orchestrator",
+    "productName": "NexusOrchestrator",
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg"
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false
+    },
+    "files": [
+      "main.js",
+      "launcher.js",
+      "package.json"
+    ]
+  }
+}

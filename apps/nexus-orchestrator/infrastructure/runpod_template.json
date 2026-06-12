@@ -1,0 +1,19 @@
+{
+  "templateName": "Sovereign Quad-Core Swarm Node",
+  "imageName": "ollama/ollama:latest",
+  "containerDiskInGb": 150,
+  "volumeInGb": 200,
+  "ports": "11434/http",
+  "env": [
+    {
+      "key": "OLLAMA_MODELS",
+      "value": "/workspace/models"
+    },
+    {
+      "key": "OLLAMA_KEEP_ALIVE",
+      "value": "-1"
+    }
+  ],
+  "startScript": "ollama serve & sleep 5 && ollama pull dolphin-llama3:70b && wait",
+  "readme": "This template deploys the Sovereign Logic Core (Dolphin-Llama3 70B) onto a RunPod multi-GPU instance. Requires at least 2x RTX 4090s or 1x A100 to run efficiently."
+}

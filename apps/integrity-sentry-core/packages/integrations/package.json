@@ -1,0 +1,20 @@
+{
+  "name": "xoras-sentry-integrations",
+  "version": "1.2.2",
+  "description": "CI/CD and Git Hooks for XORAS Sentry",
+  "keywords": [
+    "security",
+    "git",
+    "github-actions",
+    "husky"
+  ],
+  "main": "payments/stripe.cjs",
+  "files": [
+    "payments/",
+    "hook/",
+    "action/",
+    "README.md"
+  ],
+  "author": "Anthony Oxendine",
+  "license": "BSL-1.1"
+}

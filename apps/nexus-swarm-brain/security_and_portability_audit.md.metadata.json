@@ -1,0 +1,6 @@
+{
+  "artifactType": "ARTIFACT_TYPE_OTHER",
+  "summary": "Comprehensive security, privacy, and portability audit for the SOVRA core. Highlights structural issues in the current cryptographic handshake, outlines solutions, and details plans to de-platform macOS dependencies in favor of cloud-ready edge architectures.",
+  "updatedAt": "2026-06-05T15:01:31.494063Z",
+  "requestFeedback": true
+}

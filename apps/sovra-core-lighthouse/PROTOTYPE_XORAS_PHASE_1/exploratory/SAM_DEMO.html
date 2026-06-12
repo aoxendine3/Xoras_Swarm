@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XORAS SAM: Master Control</title>
+    <link rel="stylesheet" href="HighFidelityHUD.css">
+    <style>
+        body {
+            background: radial-gradient(circle at center, #1a1a1a, #000);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            margin: 0;
+            overflow: hidden;
+        }
+        .container {
+            width: 80%;
+            max-width: 900px;
+        }
+        .asset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .asset-card {
+            padding: 20px;
+            text-align: center;
+        }
+        .status-badge {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--accent-emerald);
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hud-glass-pane" style="padding: 40px; margin-bottom: 20px;">
+            <div class="status-badge">INSTITUTIONAL_MASTER_CONTROL</div>
+            <h1 style="margin: 0; font-weight: 200; letter-spacing: 5px;">SOVEREIGN ASSET MANAGER</h1>
+            <div class="hud-accent-line" style="margin-top: 20px; width: 100px;"></div>
+        </div>
+
+        <div class="asset-grid">
+            <div class="hud-glass-pane asset-card">
+                <div class="status-badge">SHELVED</div>
+                <h3>Sentry Lite</h3>
+                <p style="font-size: 0.8rem; opacity: 0.6;">Mass-Market Auditor</p>
+            </div>
+            <div class="hud-glass-pane asset-card">
+                <div class="status-badge">SHELVED</div>
+                <h3>Sub Logic</h3>
+                <p style="font-size: 0.8rem; opacity: 0.6;">Billing Projections</p>
+            </div>
+            <div class="hud-glass-pane asset-card">
+                <div class="status-badge">SHELVED</div>
+                <h3>Vanguard</h3>
+                <p style="font-size: 0.8rem; opacity: 0.6;">Asset Streaming</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

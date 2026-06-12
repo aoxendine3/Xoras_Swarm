@@ -1,0 +1,5 @@
+{
+  "artifactType": "ARTIFACT_TYPE_OTHER",
+  "summary": "Audit of uncommitted changes made by the prior native model session in the sovra-core-lighthouse repository. Covers 13 modified files across security, brain, agents, UI, and database layers with impact analysis for each.",
+  "updatedAt": "2026-06-04T21:15:54.516747Z"
+}
