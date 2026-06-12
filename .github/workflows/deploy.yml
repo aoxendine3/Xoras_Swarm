@@ -1,0 +1,68 @@
+name: Deploy Xoras Swarm to Google Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+env:
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION: us-central1
+
+jobs:
+  deploy:
+    name: Build & Deploy Swarm
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    # Authenticate with Google Cloud
+    - name: Authenticate to Google Cloud
+      id: auth
+      uses: google-github-actions/auth@v1
+      with:
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+    # Set up gcloud CLI
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+      with:
+        project_id: ${{ env.PROJECT_ID }}
+
+    # Configure Docker with gcloud credentials
+    - name: Configure Docker
+      run: |
+        gcloud auth configure-docker --quiet
+
+    # Build and Push Runner Image
+    - name: Build & Push Runner Image
+      run: |
+        docker build -f docker/Dockerfile -t gcr.io/${{ env.PROJECT_ID }}/xoras-runner:${{ github.sha }} -t gcr.io/${{ env.PROJECT_ID }}/xoras-runner:latest .
+        docker push gcr.io/${{ env.PROJECT_ID }}/xoras-runner:${{ github.sha }}
+        docker push gcr.io/${{ env.PROJECT_ID }}/xoras-runner:latest
+
+    # Build and Push Agent Image
+    - name: Build & Push Agent Image
+      run: |
+        docker build -f docker/Dockerfile -t gcr.io/${{ env.PROJECT_ID }}/xoras-agent:${{ github.sha }} -t gcr.io/${{ env.PROJECT_ID }}/xoras-agent:latest .
+        docker push gcr.io/${{ env.PROJECT_ID }}/xoras-agent:${{ github.sha }}
+        docker push gcr.io/${{ env.PROJECT_ID }}/xoras-agent:latest
+
+    # Update manifests with actual project ID
+    - name: Prepare YAML Manifests
+      run: |
+        sed -i 's/PROJECT_ID/${{ env.PROJECT_ID }}/g' cloudrun/runner.yaml
+        sed -i 's/PROJECT_ID/${{ env.PROJECT_ID }}/g' cloudrun/agent.yaml
+
+    # Deploy to Google Cloud Run
+    - name: Deploy Runner to Cloud Run
+      run: |
+        gcloud run services replace cloudrun/runner.yaml --region ${{ env.REGION }}
+
+    - name: Deploy Agent to Cloud Run
+      run: |
+        gcloud run services replace cloudrun/agent.yaml --region ${{ env.REGION }}
