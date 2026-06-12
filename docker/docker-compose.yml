@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  xoras-swarm:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    container_name: xoras_swarm_active
+    volumes:
+      # Mount codebase for live reload
+      - ../apps:/app/apps
+      # Mount single-file memory ledger directly
+      - ../xoras_memory.json:/app/xoras_memory.json
+      # Mount the Zenith key vault securely
+      - /Users/ajoxendine68/Desktop/Projects/_System_Config/sovereign_keys/zenith_env.sh:/app/config/zenith_env.sh:ro
+    environment:
+      - NODE_ENV=development
+      - XORAS_MEMORY_PATH=/app/xoras_memory.json
+    restart: unless-stopped
+    stdin_open: true
+    tty: true

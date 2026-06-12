@@ -1,0 +1,56 @@
+{
+  "system_state": {
+    "version": "XORAS_SOVEREIGN_1.0",
+    "status": "INITIALIZING",
+    "last_pulse": "2026-06-12T02:00:00Z",
+    "integrity": "100/100",
+    "aegis_shield": "PRE_COGNITIVE_AEGIS_ACTIVE"
+  },
+  "financial_ledger": {
+    "allocation_model": "75_GROWTH_25_OWNER",
+    "liquidAssets": {
+      "cash": 901,
+      "cashapp_liquidity": 0,
+      "SOVRA_APEXPool": 0,
+      "total": -18855.875
+    },
+    "verified_capital": {
+      "pending_grants": 400000,
+      "infrastructure_credits": 250000,
+      "investments": 0,
+      "liquid_total": 26151
+    }
+  },
+  "agent_swarm": {
+    "count": 25,
+    "status": "STANDBY",
+    "active_nodes": []
+  },
+  "short_term_memory": {
+    "recent_tasks": [
+      {
+        "task": "Purge git keys",
+        "status": "COMPLETED",
+        "timestamp": "2026-06-12T01:46:40Z"
+      },
+      {
+        "task": "Consolidate active projects to Xoras_Swarm",
+        "status": "IN_PROGRESS",
+        "timestamp": "2026-06-12T02:01:47Z"
+      }
+    ],
+    "unresolved_context": []
+  },
+  "long_term_memory": {
+    "core_mandates": [
+      "Absolute transparency: keep all keys, logs, and databases in the visible Xoras_Swarm workspace.",
+      "Aegis sandbox execution for runtime safety.",
+      "Decentralized operation: run everywhere and nowhere."
+    ],
+    "learned_skills": [
+      "DeepSpeed ZeRO-3 fine-tuning orchestration",
+      "Fortress challenge-nonce cryptographic integrity verification",
+      "Sovereign key vaulting and shell integration"
+    ]
+  }
+}

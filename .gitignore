@@ -1,0 +1,45 @@
+# Node / Python dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+dist/
+build/
+.next/
+out/
+.docusaurus/
+tsconfig.tsbuildinfo
+
+# Secrets & Local Configurations
+.env
+.env.*
+*.pem
+*.key
+*_keys/
+config/zenith_env.sh
+
+# Databases & Log Files
+*.db
+*.db-shm
+*.db-wal
+*.log
+logs/
+.system_generated/
+active_workers.json
+active_workers.json.tmp
+active_workers.json.backup
+*.mp3
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.pdf
+*.csv
+*.sql
+*.zip
+*.tar.gz
+*.tgz
+EOF
