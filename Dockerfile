@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y \
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH="/app/apps/sovra-core-lighthouse"
 ENV PATH="/app/venv/bin:$PATH"
 
 WORKDIR /app
