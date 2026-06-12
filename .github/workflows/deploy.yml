@@ -1,0 +1,33 @@
+name: Build & Deploy Sovereign Swarm
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-deploy:
+    name: Build & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_CREDENTIALS }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build Docker Container
+        run: |
+          docker build -t gcr.io/${{ secrets.GCP_PROJECT_ID }}/xoras-swarm:latest -f Dockerfile .
+          
+      # The push step is disabled until the user provisions GCP_PROJECT_ID secrets
+      # - name: Push to Google Container Registry
+      #   run: |
+      #     gcloud auth configure-docker
+      #     docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/xoras-swarm:latest

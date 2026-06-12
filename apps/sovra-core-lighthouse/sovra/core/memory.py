@@ -3,6 +3,8 @@ import os
 import logging
 from typing import List, Dict, Any
 
+from sovra.core.turboquant import TurboQuantCompressor
+
 logger = logging.getLogger("SOVRA Sovereign.Memory")
 
 class Memory:
@@ -22,6 +24,7 @@ class Memory:
         self.history = self._load(self.history_file, [])
         self.facts = self._load(self.facts_file, {})
         self.summary = self._load(self.summary_file, {"content": "No summary available."})
+        self.turboquant = TurboQuantCompressor()
 
     def _load(self, file_path, default):
         if os.path.exists(file_path):
@@ -63,14 +66,20 @@ class Memory:
 
     def format_for_brain(self, limit=5) -> str:
         """
-        Institutional Context Block: High-leverage structured data.
+        Institutional Context Block: High-leverage structured data utilizing TurboQuant compression.
         """
         recent = self.get_recent(limit)
-        conv = "\n".join([f"{h['role'].upper()}: {h['content']}" for h in recent])
+        
+        # Apply TurboQuant Compression
+        compressed_recent = self.turboquant.compress_history(recent)
+        conv = "\n".join([f"{h['role'].upper()}: {h['content']}" for h in compressed_recent])
         
         # Prioritized Fact Filtering
         top_facts = {k: v['value'] for k, v in self.facts.items() if v.get('priority') == 'HIGH'}
-        other_facts = {k: v['value'] for k, v in self.facts.items() if v.get('priority') != 'HIGH'}
+        
+        # Quantize Auxiliary Facts
+        quantized_facts = self.turboquant.quantize_facts(self.facts)
+        other_facts = {k: v['value'] for k, v in quantized_facts.items() if v.get('priority') != 'HIGH'}
         
         return f"""
 ### SOVEREIGN_SUMMARY
@@ -82,6 +91,6 @@ class Memory:
 ### CONVERSATIONAL_LEDGER
 {conv}
 
-### AUXILIARY_DATA
+### AUXILIARY_DATA (TurboQuant Compressed)
 {json.dumps(other_facts, indent=2) if other_facts else "None archived."}
 """

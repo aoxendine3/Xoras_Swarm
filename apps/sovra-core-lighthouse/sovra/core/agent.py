@@ -5,6 +5,7 @@ from sovra.core.brain import Brain
 from sovra.core.memory import Memory
 from sovra.execution.runner import Runner
 from sovra.tools.registry import ToolRegistry
+from sovra.core.auditor import OrchestrationAuditor
 
 logger = logging.getLogger("SOVRA Sovereign.Agent")
 
@@ -19,6 +20,7 @@ class AutonomousAgent:
         self.runner = runner
         self.memory = memory
         self.registry = registry
+        self.auditor = OrchestrationAuditor()
         self.max_iterations = 10
         self.asset_ledger = [] # Institutional tracking of mined assets
 
@@ -47,9 +49,13 @@ class AutonomousAgent:
                 logger.warning("Cognitive Stall: Brain produced no plan. Mission recalibrating...")
                 break
                 
+            self.auditor.audit_stratagem(iteration, plan)
+                
             # 2. Execution Pulse
             logger.info(f"Orchestrating Stratagem ({len(plan)} steps)...")
             results = self.runner.run_workflow(plan)
+            
+            self.auditor.audit_execution(iteration, results)
             
             # 3. Asset Accumulation & Review
             for res in results:
