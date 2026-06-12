@@ -2,8 +2,8 @@ import logging
 import os
 from typing import Dict, Any, List
 from notion_client import Client
-from jarvis.tools.base import Tool
-from jarvis.core.security import SOVRA_APEXDeepLock
+from sovra.tools.base import Tool
+from sovra.core.security import SOVRA_APEXDeepLock
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("SOVRA Sovereign.Notion")

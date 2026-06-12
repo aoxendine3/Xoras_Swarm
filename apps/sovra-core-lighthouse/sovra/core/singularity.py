@@ -2,7 +2,7 @@ import os
 import importlib.util
 import logging
 from typing import Any, Dict
-from jarvis.core.resilience import SovereignResilience
+from sovra.core.resilience import SovereignResilience
 
 logger = logging.getLogger("SOVRA Sovereign.Singularity")
 
@@ -44,7 +44,7 @@ class SingularityInjector:
         """
         return f"""
 # SOVEREIGN_GENERATED_CAPABILITY: {intent}
-from jarvis.tools.base import Tool
+from sovra.tools.base import Tool
 from pydantic import BaseModel
 
 class GeneratedTool(Tool):

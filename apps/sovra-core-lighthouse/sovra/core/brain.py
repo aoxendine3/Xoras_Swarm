@@ -2,10 +2,10 @@ import json
 import requests
 import logging
 from typing import List, Dict, Any, Optional
-from jarvis.config import settings
-from jarvis.core.memory import Memory
-from jarvis.core.client import SovereignClient
-from jarvis.core.resilience import SovereignResilience, CircuitBreaker
+from sovra.config import settings
+from sovra.core.memory import Memory
+from sovra.core.client import SovereignClient
+from sovra.core.resilience import SovereignResilience, CircuitBreaker
 
 logger = logging.getLogger("SOVRA Sovereign.Brain")
 brain_circuit = CircuitBreaker(failure_threshold=3, recovery_timeout=60)

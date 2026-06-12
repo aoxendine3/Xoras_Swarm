@@ -1,5 +1,5 @@
 import logging
-from jarvis.tools.base import Tool
+from sovra.tools.base import Tool
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("SOVRA Sovereign.Weather")

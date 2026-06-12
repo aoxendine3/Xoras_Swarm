@@ -2,9 +2,9 @@ import time
 import threading
 import logging
 from typing import List, Callable
-from jarvis.core.brain import Brain
-from jarvis.core.memory import Memory
-from jarvis.execution.runner import Runner
+from sovra.core.brain import Brain
+from sovra.core.memory import Memory
+from sovra.execution.runner import Runner
 
 logger = logging.getLogger("SOVRA Sovereign.Proactive")
 

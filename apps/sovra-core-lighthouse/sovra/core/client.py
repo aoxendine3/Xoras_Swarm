@@ -3,7 +3,7 @@ import logging
 from typing import Dict, Any
 from urllib3.util.retry import Retry
 from requests.adapters import HTTPAdapter
-from jarvis.config import settings
+from sovra.config import settings
 
 logger = logging.getLogger("SOVRA Sovereign.Client")
 

@@ -3,7 +3,7 @@ import hashlib
 import time
 import jwt
 import logging
-from jarvis.config import settings
+from sovra.config import settings
 import os
 
 logger = logging.getLogger("SOVRA Sovereign.Security")

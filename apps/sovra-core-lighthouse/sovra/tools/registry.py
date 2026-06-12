@@ -2,7 +2,7 @@ import os
 import importlib.util
 import logging
 from typing import Dict, List, Any
-from jarvis.tools.base import Tool
+from sovra.tools.base import Tool
 
 logger = logging.getLogger("SOVRA Sovereign.Registry")
 

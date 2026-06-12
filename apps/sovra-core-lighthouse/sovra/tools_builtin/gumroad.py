@@ -2,8 +2,8 @@ import logging
 import os
 import requests
 from typing import Dict, Any
-from jarvis.tools.base import Tool
-from jarvis.core.security import SOVRA_APEXDeepLock
+from sovra.tools.base import Tool
+from sovra.core.security import SOVRA_APEXDeepLock
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("SOVRA Sovereign.Gumroad")

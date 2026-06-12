@@ -6,11 +6,11 @@ from dotenv import load_dotenv
 # Ensure we can import from the root
 sys.path.append(os.getcwd())
 
-from jarvis.core.brain import Brain
-from jarvis.core.memory import Memory
-from jarvis.execution.runner import Runner
-from jarvis.tools.registry import ToolRegistry
-from jarvis.core.agent import AutonomousAgent
+from sovra.core.brain import Brain
+from sovra.core.memory import Memory
+from sovra.execution.runner import Runner
+from sovra.tools.registry import ToolRegistry
+from sovra.core.agent import AutonomousAgent
 
 # 🏛️ Institutional Logging
 logging.basicConfig(level=logging.INFO)

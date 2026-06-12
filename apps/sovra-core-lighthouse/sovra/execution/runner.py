@@ -4,10 +4,10 @@ import time
 import os
 import signal
 from typing import List, Dict, Any, Optional, Callable
-from jarvis.tools.base import Tool
-from jarvis.config import settings
+from sovra.tools.base import Tool
+from sovra.config import settings
 
-from jarvis.core.self_healing import SelfHealingPulse
+from sovra.core.self_healing import SelfHealingPulse
 
 logger = logging.getLogger("AntiGravity.Runner")
 

@@ -4,12 +4,12 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from typing import List, Dict, Any, Optional
 
-from jarvis.core.brain import Brain
-from jarvis.core.memory import Memory
-from jarvis.core.agent import AutonomousAgent
-from jarvis.execution.runner import Runner
-from jarvis.tools.registry import ToolRegistry
-from jarvis.config import settings
+from sovra.core.brain import Brain
+from sovra.core.memory import Memory
+from sovra.core.agent import AutonomousAgent
+from sovra.execution.runner import Runner
+from sovra.tools.registry import ToolRegistry
+from sovra.config import settings
 
 # 🏛️ Institutional Logging Ledger
 logger = logging.getLogger("SOVRA Sovereign.API")
