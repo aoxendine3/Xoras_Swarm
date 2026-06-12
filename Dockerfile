@@ -31,5 +31,5 @@ RUN if [ -f "/app/apps/sovra-core-lighthouse/package.json" ]; then \
       cd /app/apps/sovra-core-lighthouse && npm install; \
     fi
 
-# Default command: runs the Aegis runner
-CMD ["python3", "apps/sovra-core-lighthouse/sovra/execution/runner.py"]
+# Default command: runs the Sovereign API server
+CMD uvicorn sovra.api.server:app --host 0.0.0.0 --port ${PORT:-8080}
