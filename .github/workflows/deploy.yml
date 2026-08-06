@@ -4,11 +4,27 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
-  build-deploy:
+  build-validate:
     name: Build & Validate
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Container (local tag)
+        run: |
+          docker build -t xoras-swarm:ci -f Dockerfile .
+          echo "Docker image built successfully (xoras-swarm:ci)"
+
+  deploy-gcp:
+    name: Deploy to GCP (optional)
+    runs-on: ubuntu-latest
+    needs: build-validate
+    # Only run when GCP secrets are provisioned — avoids red CI on every push
+    if: ${{ secrets.GCP_CREDENTIALS != '' && secrets.GCP_PROJECT_ID != '' }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -22,12 +38,8 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Build Docker Container
+      - name: Build & Push to GCR
         run: |
+          gcloud auth configure-docker --quiet
           docker build -t gcr.io/${{ secrets.GCP_PROJECT_ID }}/xoras-swarm:latest -f Dockerfile .
-          
-      # The push step is disabled until the user provisions GCP_PROJECT_ID secrets
-      # - name: Push to Google Container Registry
-      #   run: |
-      #     gcloud auth configure-docker
-      #     docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/xoras-swarm:latest
+          docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/xoras-swarm:latest
